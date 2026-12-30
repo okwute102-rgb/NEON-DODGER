@@ -40,7 +40,7 @@ let state = "start";
 function renderBadges() {
   const unlocked = getBadges();
   badgeListEl.innerHTML = ACHIEVEMENTS.map(
-    (a) => <span class="badge ${unlocked.includes(a.id) ? "unlocked" : ""}">${a.label}</span>
+    (a) => `<span class="badge ${unlocked.includes(a.id) ? "unlocked" : ""}">${a.label}</span>`
   ).join("");
 
 }
@@ -71,7 +71,7 @@ document.getElementById("dailyBtn").onclick = () => startGame(true);
 document.getElementById("restartBtn").onclick = () => startGame(dailyMode);
 document.getElementById("shareBtn").onclick = async () => {
   const tag = dailyMode ? "Daily Challenge" : "Arcade";
-  const text = I scored ${score} (Lvl ${level}) on Neon Dodger [${tag}]! Try to beat me: ${location.href};
+  const text = `I scored ${score} (Lvl ${level}) on Neon Dodger [${tag}]! Try to beat me: ${location.href}`;
   try {
     await navigator.clipboard.writeText(text);
     statusText.textContent = "COPIED!";
@@ -101,7 +101,7 @@ function startGame(isDaily) {
   rand = isDaily ? createSeededRng(new Date().toISOString().slice(0, 10)) : Math.random;
   blocks = []; orbs = []; particles = []; floaters = []; trail = [];
   score = 0; level = 1; frame = 0; fever = 0; feverTimer = 0; slowTimer = 0;
-[30-Dec-26 11:28] Crish 🫐: shake = 0; hitStop = 0; runNewBadges = [];
+  shake = 0; hitStop = 0; runNewBadges = [];
   player.x = (canvas.width - player.w) / 2;
   player.shield = false;
   scoreEl.textContent = 0;
@@ -119,7 +119,7 @@ function addScore(pts, labelX, labelY, text) {
   const mult = feverTimer > 0 ? 2 : 1;
   score += pts * mult;
   scoreEl.textContent = score;
-  if (text) floaters.push({ x: labelX, y: labelY, text: ${text}${mult > 1 ? " x2" : ""}, life: 36 });
+  if (text) floaters.push({ x: labelX, y: labelY, text: `${text}${mult > 1 ? " x2" : ""}`, life: 36 });
   const newLvl = 1 + Math.floor(score / 20);
   if (newLvl !== level) {
     level = newLvl;
@@ -172,7 +172,7 @@ function endGame() {
   beep(140, 0.35, "sawtooth", 0.1);
   finalScoreEl.textContent = score;
   finalBestEl.textContent = best;
-  newBadgesEl.textContent = runNewBadges.length ? Unlocked: ${runNewBadges.join(", ")} : "";
+  newBadgesEl.textContent = runNewBadges.length ? `Unlocked: ${runNewBadges.join(", ")}` : "";
   renderBadges();
   overScreen.classList.remove("hidden");
 }
@@ -207,16 +207,16 @@ function loop() {
     if (slowTimer > 0) slowTimer--;
     if (feverTimer > 0) {
       feverTimer--;
-      feverBar.style.width = ${(feverTimer / 300) * 100}%;
+      feverBar.style.width = `${(feverTimer / 300) * 100}%`;
       statusText.textContent = "OVERDRIVE!";
     } else {
-      feverBar.style.width = ${fever}%;
+      feverBar.style.width = `${fever}%`;
       statusText.textContent = slowTimer > 0 ? "SLOW-MO" : dailyMode ? "DAILY RUN" : "";
     }
 
     const speedFactor = slowTimer > 0 ? 0.45 : 1;
-    if (keys["ArrowLeft"]  keys["a"]  keys["A"]) player.x -= player.speed;
-    if (keys["ArrowRight"]  keys["d"]  keys["D"]) player.x += player.speed;
+    if (keys["ArrowLeft"] || keys["a"] || keys["A"]) player.x -= player.speed;
+    if (keys["ArrowRight"] || keys["d"] || keys["D"]) player.x += player.speed;
     player.x = Math.max(0, Math.min(canvas.width - player.w, player.x));
 
     trail.push({ x: player.x, y: player.y, life: 10 });
@@ -225,7 +225,7 @@ function loop() {
     const spawnEvery = Math.max(12, 26 - Math.floor(score / 18));
     if (frame % spawnEvery === 0) spawnBlock();
     if (frame % 320 === 160) spawnOrb();
-[30-Dec-26 11:28] Crish 🫐: // Blocks
+    // Blocks
     for (let i = blocks.length - 1; i >= 0; i--) {
       const b = blocks[i];
       b.y += b.vy * speedFactor;
