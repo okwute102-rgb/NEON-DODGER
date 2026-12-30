@@ -42,6 +42,7 @@ function renderBadges() {
   badgeListEl.innerHTML = ACHIEVEMENTS.map(
     (a) => <span class="badge ${unlocked.includes(a.id) ? "unlocked" : ""}">${a.label}</span>
   ).join("");
+
 }
 renderBadges();
 
