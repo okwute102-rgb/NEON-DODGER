@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Neon Dodger</title>
+  <style>
+    body {
+      margin: 0;
+      background: #0b0f17;
+      color: #e6edf3;
+      font-family: system-ui, sans-serif;
+      display: grid;
+      place-items: center;
+      min-height: 100vh;
+    }
+    canvas {
+      background: #111827;
+      border: 2px solid #22d3ee;
+      border-radius: 10px;
+    }
+    .hud {
+      width: 400px;
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 8px;
+      font-weight: 600;
+    }
+  </style>
+</head>
+<body>
+  <div>
+    <div class="hud">
+      <span>Score: <b id="score">0</b></span>
+      <span>Best: <b id="best">0</b></span>
+    </div>
+    <canvas id="game" width="400" height="520"></canvas>
+  </div>
+
+  <script>
+    const canvas = document.getElementById("game");
+    const ctx = canvas.getContext("2d");
+    const scoreEl = document.getElementById("score");
+    const bestEl = document.getElementById("best");
+
+    let best = Number(localStorage.getItem("dodger_best") || 0);
+    bestEl.textContent = best;
+
+    const player = { x: 180, y: 470, w: 40, h: 18, speed: 5.5 };
+    const keys = {};
+    let blocks = [];
+    let score = 0;
+    let frame = 0;
+    let gameOver = false;
+
+    addEventListener("keydown", (e) => (keys[e.key] = true));
+    addEventListener("keyup", (e) => (keys[e.key] = false));
+    canvas.addEventListener("click", () => {
+      if (gameOver) reset();
+    });
+
+    function reset() {
+      blocks = [];
+      score = 0;
+      frame = 0;
+      gameOver = false;
+      player.x = 180;
+      scoreEl.textContent = 0;
+      loop();
+    }
+
+    function spawnBlock() {
+      const w = 35 + Math.random() * 55;
+      blocks.push({
+        x: Math.random() * (canvas.width - w),
+        y: -20,
+        w,
+        h: 16,
+        vy: 2.5 + Math.min(6, score * 0.08),
+      });
+    }
+
+    function hits(a, b) {
+      return (
+        a.x < b.x + b.w &&
+        a.x + a.w > b.x &&
+        a.y < b.y + b.h &&
+        a.y + a.h > b.y
+      );
+    }
+
+    function loop() {
+      frame++;
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      if (keys["ArrowLeft"] || keys["a"]) player.x -= player.speed;
+      if (keys["ArrowRight"] || keys["d"]) player.x += player.speed;
+      player.x = Math.max(0, Math.min(canvas.width - player.w, player.x));
+
+      if (frame % 26 === 0) spawnBlock();
+
+      // Player
+      ctx.fillStyle = "#22d3ee";
+      ctx.fillRect(player.x, player.y, player.w, player.h);
+
+      // Blocks
+      ctx.fillStyle = "#f43f5e";
+      for (let i = blocks.length - 1; i >= 0; i--) {
+        const b = blocks[i];
+        b.y += b.vy;
+        ctx.fillRect(b.x, b.y, b.w, b.h);
+
+        if (hits(player, b)) gameOver = true;
+        if (b.y > canvas.height) {
+          blocks.splice(i, 1);
+          score++;
+          scoreEl.textContent = score;
+          if (score > best) {
+            best = score;
+            localStorage.setItem("dodger_best", best);
+            bestEl.textContent = best;
+          }
+        }
+      }
+
+      if (gameOver) {
+        ctx.fillStyle = "rgba(0,0,0,0.7)";
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        ctx.fillStyle = "#fff";
+        ctx.font = "bold 28px system-ui";
+        ctx.textAlign = "center";
+        ctx.fillText("GAME OVER", 200, 245);
+        ctx.font = "15px system-ui";
+        ctx.fillText("Click canvas to restart", 200, 280);
+        return;
+      }
+
+      requestAnimationFrame(loop);
+    }
+
+    loop();
+  </script>
+</body>
+</html>
