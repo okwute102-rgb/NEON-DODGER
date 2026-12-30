@@ -1,4 +1,4 @@
-bestEl.textContentimport { THEMES, ACHIEVEMENTS, applyTheme, createSeededRng } from "./config.js";
+import { THEMES, ACHIEVEMENTS, applyTheme, createSeededRng } from "./config.js";
 import { beep, toggleMute } from "./audio.js";
 import { getBest, setBest, getThemeIndex, setThemeIndex, getBadges, unlockBadge } from "./storage.js";
 
