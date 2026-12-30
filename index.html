@@ -149,14 +149,21 @@
     const overScreen = document.getElementById("overScreen");
     const muteBtn = document.getElementById("muteBtn");
 
-    let best = Number(localStorage.getItem("dodger_best") || 0);
+    let best = 0;
+    try {
+      best = Number(localStorage.getItem("dodger_best") || 0);
+    } catch (_) {
+      best = 0;
+    }
     bestEl.textContent = best;
 
     let muted = false;
     let audioCtx = null;
     function beep(freq, dur = 0.08, type = "sine", vol = 0.08) {
       if (muted) return;
-      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+      if (!AudioContextClass) return;
+      if (!audioCtx) audioCtx = new AudioContextClass();
       const osc = audioCtx.createOscillator();
       const gain = audioCtx.createGain();
       osc.type = type;
@@ -183,6 +190,7 @@
     let level = 1;
     let frame = 0;
     let gridOffset = 0;
+    let animationFrameId = null;
     let state = "start"; // start | playing | over
 
     addEventListener("keydown", (e) => {
@@ -212,6 +220,7 @@
     document.getElementById("restartBtn").onclick = startGame;
 
     function startGame() {
+      if (animationFrameId !== null) cancelAnimationFrame(animationFrameId);
       blocks = [];
       orbs = [];
       particles = [];
@@ -226,7 +235,7 @@
       startScreen.classList.add("hidden");
       overScreen.classList.add("hidden");
       beep(520, 0.1, "triangle");
-      requestAnimationFrame(loop);
+      animationFrameId = requestAnimationFrame(loop);
     }
 
     function endGame() {
@@ -257,7 +266,7 @@
         vy: 2.6,
       });
     }
-   : function spawnBurst(x, y, color, count = 14) {
+    function spawnBurst(x, y, color, count = 14) {
       for (let i = 0; i < count; i++) {
         const angle = Math.random() * Math.PI * 2;
         const speed = 1.5 + Math.random() * 4;
@@ -320,8 +329,8 @@
 
       if (state === "playing") {
         frame++;
-        if (keys["ArrowLeft"]  keys["a"]  keys["A"]) player.x -= player.speed;
-        if (keys["ArrowRight"]  keys["d"]  keys["D"]) player.x += player.speed;
+        if (keys["ArrowLeft"] || keys["a"] || keys["A"]) player.x -= player.speed;
+        if (keys["ArrowRight"] || keys["d"] || keys["D"]) player.x += player.speed;
         player.x = Math.max(0, Math.min(canvas.width - player.w, player.x));
 
         const spawnEvery = Math.max(12, 26 - Math.floor(score / 12));
@@ -350,7 +359,7 @@
             } else {
               ctx.restore();
               endGame();
-              return;
+              break;
             }
           }
 
@@ -366,7 +375,9 @@
             }
             if (score > best) {
               best = score;
-              localStorage.setItem("dodger_best", best);
+              try {
+                localStorage.setItem("dodger_best", best);
+              } catch (_) {}
               bestEl.textContent = best;
             }
           }
@@ -417,7 +428,9 @@
       }
 
       if (state === "playing" || particles.length > 0) {
-        requestAnimationFrame(loop);
+        animationFrameId = requestAnimationFrame(loop);
+      } else {
+        animationFrameId = null;
       }
     }
 
